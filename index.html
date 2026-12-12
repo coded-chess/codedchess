@@ -52,6 +52,162 @@ main{width:min(100%,850px)}header{display:flex;align-items:center;justify-conten
 </style>
 </head>
 <body>
+ <div id="accountBox" style="background:#1c293b;padding:16px;border-radius:12px;margin:16px auto;max-width:850px;color:white">
+  <h3>👤 Coded Chess Account</h3>
+  <p id="accountStatus">Not logged in</p>
+  <input id="accountEmail" type="email" placeholder="Email" style="padding:10px;width:100%;margin:5px 0">
+  <input id="accountPassword" type="password" placeholder="Password" style="padding:10px;width:100%;margin:5px 0">
+  <button id="signupBtn" type="button">Create account</button>
+  <button id="loginBtn" type="button">Log in</button>
+  <button id="logoutBtn" type="button" style="display:none">Log out</button>
+  <p id="accountMessage"></p>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.0/firebase-app.js";
+import {
+  getAuth, createUserWithEmailAndPassword,
+  signInWithEmailAndPassword, signOut, onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-auth.js";
+import {
+  getFirestore, doc, setDoc, getDoc
+} from "https://www.gstatic.com/firebasejs/13.5.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAkfu9PAjzkuyCoxaspdrQWbmlDsPAZMAE",
+  authDomain: "coded-chess.firebaseapp.com",
+  projectId: "coded-chess",
+  storageBucket: "coded-chess.firebasestorage.app",
+  messagingSenderId: "878691258778",
+  appId: "1:878691258778:web:563a3d6c4703fbb0222a23",
+  measurementId: "G-GQN74Y33HW"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const email = document.getElementById("accountEmail");
+const password = document.getElementById("accountPassword");
+const status = document.getElementById("accountStatus");
+const message = document.getElementById("accountMessage");
+const signup = document.getElementById("signupBtn");
+const login = document.getElementById("loginBtn");
+const logout = document.getElementById("logoutBtn");
+
+const rewardsKey = "codedChessRewardsV1";
+
+function showMessage(text) {
+  message.textContent = text;
+}
+
+signup.onclick = async () => {
+  try {
+    await createUserWithEmailAndPassword(auth, email.value, password.value);
+    showMessage("Account created!");
+  } catch (error) {
+    showMessage(error.message);
+  }
+};
+
+login.onclick = async () => {
+  try {
+    await signInWithEmailAndPassword(auth, email.value, password.value);
+    showMessage("Logged in!");
+  } catch (error) {
+    showMessage(error.message);
+  }
+};
+
+logout.onclick = async () => {
+  try {
+    await signOut(auth);
+    showMessage("Logged out.");
+  } catch (error) {
+    showMessage(error.message);
+  }
+};
+
+let currentUser = null;
+let saveTimer;
+
+async function saveToCloud() {
+  if (!currentUser) return;
+
+  try {
+    const rewards = JSON.parse(localStorage.getItem(rewardsKey) || "{}");
+    await setDoc(doc(db, "users", currentUser.uid), {
+      email: currentUser.email,
+      rewards: rewards,
+      tutorialComplete:
+        localStorage.getItem("codedChessTutorialComplete") === "yes",
+      updatedAt: new Date().toISOString()
+    }, { merge: true });
+  } catch (error) {
+    showMessage("Cloud save error: " + error.message);
+  }
+}
+
+onAuthStateChanged(auth, async user => {
+  currentUser = user;
+
+  if (user) {
+    status.textContent = "Logged in: " + user.email;
+    signup.style.display = "none";
+    login.style.display = "none";
+    email.style.display = "none";
+    password.style.display = "none";
+    logout.style.display = "inline-block";
+
+    try {
+      const ref = doc(db, "users", user.uid);
+      const snapshot = await getDoc(ref);
+
+      if (snapshot.exists()) {
+        const data = snapshot.data();
+
+        if (data.rewards) {
+          const local = JSON.parse(localStorage.getItem(rewardsKey) || "{}");
+          localStorage.setItem(rewardsKey,
+            JSON.stringify({ ...data.rewards, ...local }));
+        }
+
+        if (data.tutorialComplete) {
+          localStorage.setItem("codedChessTutorialComplete", "yes");
+        }
+      }
+
+      showMessage("Your account is ready!");
+      await saveToCloud();
+    } catch (error) {
+      showMessage("Cloud loading error: " + error.message);
+    }
+  } else {
+    status.textContent = "Not logged in";
+    signup.style.display = "inline-block";
+    login.style.display = "inline-block";
+    email.style.display = "block";
+    password.style.display = "block";
+    logout.style.display = "none";
+  }
+});
+
+const rewardsPanel = document.getElementById("rewardsPanel");
+
+if (rewardsPanel) {
+  const observer = new MutationObserver(() => {
+    if (!currentUser) return;
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveToCloud, 1200);
+  });
+
+  observer.observe(rewardsPanel, {
+    childList: true,
+    subtree: true,
+    characterData: true
+  });
+}
+</script>
  <img src="chess-logo.png" alt="Chess logo" style="width:110px;height:110px;object-fit:contain;">
 <div id="tutorialGate" class="tutorial-gate" role="dialog" aria-modal="true" aria-labelledby="tutorialTitle">
  <section class="tutorial-card">
