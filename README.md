@@ -1,13 +1,15 @@
-# update 
+# 🔔 Update Notice – Coded Chess
 
-by codedchess
+Dear Players,
 
-dear player we knew you want to play the game or try it 
-please wait or maybe it error or and update follow this steps
+We know you're excited to play Coded Chess. If the game isn't loading, please be patient. It may be updating, experiencing an error, or temporarily unavailable.
 
-first: refresh the the website
-if you did and nothing it work 
-may be there in update or the game 
-have been shutdown 
+Please follow these steps:
 
-by codedchess 
+**Step 1:** Refresh the website.
+
+**Step 2:** If refreshing doesn't fix the problem, there may be an update in progress, or the game may be temporarily shut down.
+
+Thank you for your patience and support!
+
+**— Coded Chess Team**
