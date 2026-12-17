@@ -259,8 +259,59 @@ function showMessage(text) {
 
 signup.onclick = async () => {
   try {
-    await createUserWithEmailAndPassword(auth, email.value, password.value);
-    showMessage("Account created!");
+    const credential = await createUserWithEmailAndPassword(
+      auth,
+      email.value,
+      password.value
+    );
+
+    const newUser = credential.user;
+
+    showMessage("Account created! Sending your welcome email...");
+
+    try {
+      const emailResponse = await fetch(
+        "https://api.emailjs.com/api/v1.0/email/send",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            service_id: "service_9cuycpa",
+            template_id: "template_pqblyy9",
+            user_id: "ySaCRBIOc8U71FbCc",
+            template_params: {
+              to_email: newUser.email,
+              email: newUser.email,
+              name: newUser.displayName ||
+                newUser.email.split("@")[0]
+            }
+          })
+        }
+      );
+
+      if (!emailResponse.ok) {
+        const error = await emailResponse.text();
+        console.error("EmailJS error:", error);
+
+        showMessage(
+          "Account created! Welcome email could not be sent."
+        );
+      } else {
+        showMessage(
+          "Account created! Your welcome email has been sent."
+        );
+      }
+
+    } catch (emailError) {
+      console.error("Welcome email error:", emailError);
+
+      showMessage(
+        "Account created! Welcome email could not be sent."
+      );
+    }
+
   } catch (error) {
     showMessage(error.message);
   }
