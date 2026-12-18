@@ -1,0 +1,20 @@
+{
+  "id": "/codedchess/",
+  "name": "Coded Chess",
+  "short_name": "CodedChess",
+  "description": "Play Coded Chess online! Learn chess, challenge powerful bots, and play with friends.",
+  "start_url": "/codedchess/",
+  "scope": "/codedchess/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#000000",
+  "theme_color": "#00ff00",
+  "icons": [
+    {
+      "src": "Glossy%20White%20King%20on%20Reflective%20Chessboard.png",
+      "sizes": "1254x1254",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
